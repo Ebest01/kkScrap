@@ -15,7 +15,7 @@ const btn = (txt, cls, fn) => { const b = el('button', 'btn ' + cls, txt); b.typ
 const ORD = ['1ST', '2ND', '3RD']; export const ord = (i) => ORD[i] || i + 1 + 'TH';
 const HEAD = (p) => { const c = canvas(150, 135); c.getContext('2d').drawImage(headSprite(p), 0, 0, 150, 135); return c; };
 
-export function mountPad(root, link, { solo = false, onLeave } = {}) {
+export function mountPad(root, link, { solo = false, canShare = true, onLeave } = {}) {
   root.classList.add('pad'); root.innerHTML = '';
   const M = new Model(), top = el('div', 'top'), body = el('div', 'body'); root.append(top, body);
   const done = new Set(); // nights already added to this phone's tally
@@ -34,6 +34,8 @@ export function mountPad(root, link, { solo = false, onLeave } = {}) {
     b.onpointerdown = (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} D(e); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = U; b.oncontextmenu = (e) => e.preventDefault(); main = { down: D, up: U }; b.release = () => { on = false; b.classList.remove('down'); }; return b;
   };
 
+  /** Your own bot, dancing, for screens with nothing to press. */
+  const dancer = (mood = 1) => { const cv = canvas(440, 440), g = cv.getContext('2d'); cv.style.cssText = 'width:min(60cqw,34cqh);height:auto'; body.append(cv); loop.push(() => { const p = mine(); g.clearRect(0, 0, 440, 440); if (p) bot(g, p, 210, 420, 330, { t: (performance.now() / 1000) * mood }); }); };
   const V = {
     lobby() {
       const cv = canvas(520, 520), g = cv.getContext('2d'); cv.style.cssText = 'width:min(62cqw,38cqh);height:auto';
@@ -41,7 +43,7 @@ export function mountPad(root, link, { solo = false, onLeave } = {}) {
       loop.push(() => { const q = mine(); g.clearRect(0, 0, 520, 520); if (q) bot(g, q, 260, 480, 390, { t: performance.now() / 1000 }); });
       return (v) => { box.innerHTML = ''; if (v.host) { n.textContent = v.n > 1 ? `${v.n} players in. Hit it when everyone is here.` : 'Start now and robots will fill the empty seats.'; box.append(btn('START THE GAME', 't xl', () => send({ cmd: 'start' }))); } else n.textContent = 'Watch the big screen. The first player starts the game.'; box.append(btn('REDRAW MY FACE', 'w sm', () => redraw())); };
     },
-    wait(v) { body.append(el('div', 'shout', v.big)); if (v.small) body.append(el('div', 'note', v.small)); if (v.k === 'aw' || v.k === 'vandal') buzz([30, 40, 30]); },
+    wait(v) { dancer(); body.append(el('div', 'shout', v.big)); if (v.small) body.append(el('div', 'note', v.small)); if (v.k === 'aw' || v.k === 'vandal') buzz([30, 40, 30]); },
     intro(v) {
       const G = GAMES[v.id]; if (!G) return; buzz(30); body.append(el('div', 'shout', G.name), el('div', 'note', G.how)); if (v.skip) body.append(btn('SKIP', 'w sm', () => send({ cmd: 'skip' })));
     },
@@ -98,9 +100,9 @@ export function mountPad(root, link, { solo = false, onLeave } = {}) {
     },
     draw(v0) {
       const p = v0.on && M.p(v0.on), t = el('div', 'shout', v0.title); t.style.fontSize = 'clamp(18px, 6cqw, 34px)'; let sent = false;
-      const push = (fin) => { if (!d.strokes.length && !fin) return; send({ [v0.send]: d.strokes, fin }); }; const d = drawBox({ color: v0.on ? 1 : 0, max: 680, under: p ? (g) => { g.fillStyle = '#fff6e2'; g.fillRect(0, 0, 600, 600); if (p.faceRef) strokes(g, p.faceRef.face, 0, 0, 600); } : null, onChange: () => { if (v0.live || sent) push(false); } });
+      const push = (fin) => { if (!d.strokes.length && !fin) return; send({ [v0.send]: d.strokes, fin }); }; const d = drawBox({ color: v0.on ? 1 : 0, max: p ? 240 : 680, under: p ? (g) => { g.fillStyle = '#fff6e2'; g.fillRect(0, 0, 600, 600); if (p.faceRef) strokes(g, p.faceRef.face, 0, 0, 600); } : null, onChange: () => { if (v0.live || sent) push(false); } });
       const row = el('div', 'row'); const go = btn('DONE', 't', () => { if (d.strokes.length) { push(true); go.textContent = 'SENT'; sent = true; } }); row.append(btn('UNDO', 'w', () => d.undo()), go); const clock = el('div', 'note'); body.append(t, d.el, row, clock); buzz([40, 40, 40]);
-      loop.push(() => { const l = Math.max(0, v0.until - M.T); clock.textContent = Math.ceil(l) + ' seconds left'; if (l < 0.7 && !sent && d.strokes.length) { sent = true; push(true); } });
+      loop.push(() => { const l = Math.max(0, v0.until - M.T); clock.textContent = Math.ceil(l) + (p ? ' seconds. Not much ink, make it count.' : ' seconds left'); if (l < 0.7 && !sent && d.strokes.length) { sent = true; push(true); } });
     },
     vote(v0) {
       body.append(el('div', 'shout', 'BEST FAKE?')); const g = el('div', 'arts'); const B = v0.art.map((a) => { const b = el('button', 'art'), c = canvas(300, 300); strokes(c.getContext('2d'), a.s, 0, 0, 300); b.append(c, el('b', '', a.i + 1)); b.ariaLabel = 'Drawing ' + (a.i + 1); b.onclick = () => { send({ vote: a.id }); buzz(25); sfx.pick(); }; g.append(b); return b; }); body.append(g); return (x) => B.forEach((b, i) => b.classList.toggle('on', v0.art[i].id === x.mine));
@@ -115,11 +117,10 @@ export function mountPad(root, link, { solo = false, onLeave } = {}) {
         for (let i = 0; i < N; i++) { g.save(); g.rotate((-i / N) * Math.PI * 2); L([0, -255, 0, i % 5 ? -238 : -222], INK, i % 5 ? 5 : 9); if (i % 5 === 0) text(g, i, 0, -192, 32); g.restore(); } O(0, 0, 145, CREAM); for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); L([0, -145, 0, -122], INK, 9); } g.restore(); P([-22, -300, 22, -300, 0, -252], C.tomato, 7); text(g, n, 0, 0, 120); g.restore(); lock.disabled = jam || v.num === null; h.textContent = v.n >= 3 ? 'WIDE OPEN!' : jam ? 'JAMMED!' : `NUMBER ${v.n + 1} OF 3`; });
       return (x) => { const o = v; v = x; if (x.n > o.n) { buzz([40, 30, 90]); sfx.good(); kick(); heat = 0; } if (x.jam > o.jam) { buzz(300); sfx.bad(); kick('bad'); } };
     },
-    rank(v) { const w = v.place === 0; body.append(el('div', 'shout', ord(v.place)), el('div', 'note', v.label)); const s = el('div', 'shout', '+' + v.win); s.style.color = 'var(--yellow)'; body.append(s, el('div', 'note', w ? 'Golden parts are coming your way.' : v.place === v.of - 1 ? 'Last place gets the best revenge.' : 'Not bad for a pile of scrap.')); buzz(w ? [40, 40, 40, 40, 160] : 50); if (w) { sfx.fanfare(); kick(); } if (v.skip) body.append(btn('NEXT', 'w sm', () => send({ cmd: 'skip' }))); },
+    rank(v) { const w = v.place === 0; dancer(w ? 2 : 0.6); body.append(el('div', 'shout', ord(v.place)), el('div', 'note', v.label)); const s = el('div', 'shout', '+' + v.win); s.style.color = 'var(--yellow)'; body.append(s, el('div', 'note', w ? 'Golden parts are coming your way.' : v.place === v.of - 1 ? 'Last place gets the best revenge.' : 'Not bad for a pile of scrap.')); buzz(w ? [40, 40, 40, 40, 160] : 50); if (w) { sfx.fanfare(); kick(); } if (v.skip) body.append(btn('NEXT', 'w sm', () => send({ cmd: 'skip' }))); },
     parts(v0) {
-      const h = el('div', 'shout', v0.place === 0 ? 'WINNER PICKS FROM 3' : 'PICK A PART'); h.style.fontSize = 'clamp(20px, 7cqw, 38px)'; const row = el('div', 'cards'), cv = canvas(440, 440), g = cv.getContext('2d'); cv.style.cssText = 'width:min(56cqw,33cqh);height:auto'; body.append(h, row, cv); let got = null;
+      const h = el('div', 'shout', v0.place === 0 ? 'WINNER PICKS FROM 3' : 'PICK A PART'); h.style.fontSize = 'clamp(20px, 7cqw, 38px)'; const row = el('div', 'cards'); body.append(h, row); dancer(); let got = null;
       const B = v0.cards.map(([id, tier], i) => { const p = PARTS[id], b = el('button', 'card'), c = canvas(200, 200); item(c.getContext('2d'), id, 100, 100, 180); b.append(el('em', 't' + tier, TIERS[tier]), c, el('h3', '', p.name)); const o = pips(id, tier); for (const k in o) { const r = el('div', 'pip' + (o[k] < 0 ? ' neg' : '')); r.append((o[k] < 0 ? '-' : '') + STAT_NAMES[k]); for (let j = 0; j < Math.abs(o[k]); j++) r.append(el('i')); b.append(r); } if (p.perk) b.append(el('small', '', p.perk)); b.append(el('small', 'era', p.era)); b.onclick = () => { if (got === null) { send({ part: i }); sfx.bolt(); buzz([20, 40, 20, 40, 60]); } }; row.append(b); return b; });
-      loop.push(() => { const p = mine(); g.clearRect(0, 0, 440, 440); if (p) bot(g, p, 210, 420, 330, { t: performance.now() / 1000 }); });
       return (x) => { if (x.got !== null && got === null) { got = x.got; B[got].classList.add('on'); row.classList.add('set'); h.textContent = 'BOLTED ON!'; kick(); } };
     },
     sling(v0) {
@@ -147,7 +148,7 @@ export function mountPad(root, link, { solo = false, onLeave } = {}) {
     podium(v) {
       const w = v.place === 0, old = me.load(), k = v.night; let m = old; if (!done.has(k)) { done.add(k); m = me.save({ scrap: old.scrap + v.score, nights: old.nights + 1, wins: old.wins + (w ? 1 : 0) }); }
       const L = me.level(m.scrap); body.style.overflow = 'auto'; body.append(el('div', 'shout', w ? 'CHAMPION!' : ord(v.place) + ' PLACE'), el('div', 'note', v.score + ' scrap tonight')); const box = el('div', 'level'); box.append(el('h3', '', L.title)); const bar = el('div', 'bar'), i = el('i'); bar.append(i); box.append(bar, el('div', '', L.next ? `${L.need} more scrap to become ${L.next}` : 'Top of the heap. Nothing left to prove.')); setTimeout(() => { i.style.width = Math.max(4, L.k * 100) + '%'; }, 200); body.append(box);
-      const s = el('div', 'stack'); if (v.host) s.append(btn('PLAY AGAIN', 't xl', () => send({ cmd: 'start' }))); s.append(btn('SHARE MY BOT', 'y', (b) => share(mine(), v, b))); if (v.host) s.append(btn(solo ? 'CHANGE BOTS' : 'BACK TO LOBBY', 'w sm', () => send({ cmd: 'lobby' }))); body.append(s); buzz(w ? [60, 50, 60, 50, 300] : 80); if (w) sfx.fanfare();
+      const s = el('div', 'stack'); if (v.host) s.append(btn('PLAY AGAIN', 't xl', () => send({ cmd: 'start' }))); if (canShare) s.append(btn('SHARE MY BOT', 'y', (b) => share(mine(), v, b))); if (v.host) s.append(btn(solo ? 'CHANGE BOTS' : 'BACK TO LOBBY', 'w sm', () => send({ cmd: 'lobby' }))); body.append(s); buzz(w ? [60, 50, 60, 50, 300] : 80); if (w) sfx.fanfare();
       return () => {};
     },
   };

@@ -122,7 +122,7 @@ export function mountStage(el, link) {
 
   /* ---------- scenes ---------- */
   const scene = {
-    lobby(s) { sunburst(g, W, H, C.yellow, clock); yard(g, W, H, clock, 150); if (!s.players.length) { if (clock - lineAt > 7) say('lobby'); kk(W * 0.52, 455, 230, -1, W * 0.3); } },
+    lobby(s) { sunburst(g, W, H, C.yellow, clock); yard(g, W, H, clock, 150); if (!s.players.length) { if (clock - lineAt > 7) say('lobby'); kk(W * 0.52, 365, 190, -1, W * 0.3); } },
     intro(s) {
       const G = GAMES[s.gameId], k = clock - phaseAt; sunburst(g, W, H, BG[G.color], clock * 3); yard(g, W, H, clock, 170);
       hazard(g, 0, 0, W, 34, clock); chip();

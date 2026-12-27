@@ -41,7 +41,7 @@ export function mountRush(root, { online = true, onExit } = {}) {
   }
   async function share(b) {
     const s = store(), h = Math.floor((S.top - 40) / 10), rows = Math.min(8, 1 + Math.floor(h / 120)), t = `KKSCRAP Magnet Rush #${dayNumber(D)}\n${'🧲'.repeat(rows)}💥\n${s.day === D ? s.best : S.score} points · best combo x${S.best}${s.streak > 1 ? ` · 🔥${s.streak}` : ''}\n${online ? location.origin + '/rush' : ''}`.trim();
-    try { if (navigator.share) return await navigator.share({ text: t }); await navigator.clipboard.writeText(t); b.textContent = 'COPIED!'; } catch (e) { if (e.name !== 'AbortError') b.textContent = 'COULD NOT SHARE'; }
+    try { if (online && navigator.share) return await navigator.share({ text: t }); await navigator.clipboard.writeText(t); b.textContent = 'COPIED!'; } catch (e) { if (e.name !== 'AbortError') b.textContent = 'COULD NOT SHARE'; }
   }
   let sentLog = null; const submit = () => { if (online && sentLog) api('/api/rush', { day: sentLog.day, log: sentLog.log, pid: store().pid, name: M.name || 'Mystery' }).then(take).catch(() => {}); };
   function die() {

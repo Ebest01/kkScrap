@@ -206,7 +206,7 @@ export class Room {
     if (this.phase === 'play' || this.phase === 'arena') { if (!this.game.done && this.playing(p)) this.game.input(p, m); } else if (this.phase === 'parts' && Number.isInteger(m.part)) this.takePart(id, m.part);
     else if (this.phase === 'vandal' && this.vandal.by === id && m.graf) {
       const v = this.find(this.vandal.on);
-      if (v && !this.vandal.fin) { v.graf = cleanStrokes(m.graf, 700); this.shareFace(v); if (m.fin) { this.vandal.fin = true; this.until = Math.min(this.until, this.t + 2.5); } }
+      if (v && !this.vandal.fin) { v.graf = cleanStrokes(m.graf, 260); this.shareFace(v); if (m.fin) { this.vandal.fin = true; this.until = Math.min(this.until, this.t + 2.5); } }
     }
   }
 
