@@ -1,0 +1,13 @@
+// Name + face form shared by phones joining a party and solo players.
+import { drawBox } from './draw.js';
+import { randomFace, cleanName } from '/shared/util.js';
+import { unlock, sfx, buzz } from './audio.js';
+import * as me from './me.js';
+export function doorway(root, { code, askCode = false, label = 'JOIN THE PARTY', error = '', go }) {
+  const M = me.load(), box = drawBox({ start: M.face.length ? M.face : randomFace(), max: 680 }); root.className = 'join'; root.removeAttribute('style'); root.innerHTML = '<div class="logo" style="--z:min(12vw,54px)" role="img" aria-label="KKSCRAP"><i>K</i><i>K</i><i>S</i><i>C</i><i>R</i><i>A</i><i>P</i></div><p class="err" role="alert" hidden></p>'; const add = (e) => (root.append(e), e), err = root.querySelector('.err'); if (error) { err.hidden = false; err.textContent = error; }
+  const F = (ph, max, val, cls = '') => { const f = document.createElement('input'); f.className = 'field ' + cls; f.placeholder = ph; f.maxLength = max; f.value = val; f.autocomplete = 'off'; f.spellcheck = false; f.setAttribute('aria-label', ph); return f; };
+  const c = askCode ? add(F('CODE', 4, code || '', 'code')) : null; if (c) { c.autocapitalize = 'characters'; c.oninput = () => { c.value = c.value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.value.length === 4) n.focus(); }; } const n = add(F('YOUR NAME', 12, M.name)); const h = document.createElement('h3'); h.textContent = 'DRAW YOUR FACE'; h.style.fontSize = '19px'; add(h); box.el.querySelector('.canvasbox').style.width = 'min(100%, 34dvh)'; add(box.el);
+  const row = document.createElement('div'); row.className = 'row'; const b = (t, k, f, to = row) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + k; x.textContent = t; x.onclick = () => { unlock(); sfx.tap(); buzz(12); f(); }; to.append(x); return x; }; b('RANDOM', 'p sm', () => box.set(randomFace())); b('UNDO', 'w sm', () => box.undo()); b('WIPE', 'w sm', () => box.set([])); add(row);
+  const j = b(label, 't xl', submit, root); j.style.width = '100%'; n.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+  function submit() { const room = c ? c.value : code; if (askCode && room.length !== 4) { err.hidden = false; err.textContent = 'Type the four letters from the big screen.'; c.focus(); return; } if (!n.value.trim()) { err.hidden = false; err.textContent = 'What should we call you?'; n.focus(); return; } const name = cleanName(n.value), face = box.strokes.length ? box.strokes : randomFace(); me.save({ name, face }); go({ name, face, title: me.level(me.load().scrap).title }, room); }
+}

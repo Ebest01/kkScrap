@@ -1,0 +1,1 @@
+{ "name": "KKSCRAP", "short_name": "KKSCRAP", "start_url": "/", "display": "standalone", "background_color": "#ffc800", "theme_color": "#1c1410", "icons": [{ "src": "/img/icon.svg", "sizes": "any", "type": "image/svg+xml" }, { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" }] }

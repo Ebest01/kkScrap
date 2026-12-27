@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="manifest" href="/app.webmanifest"><link rel="stylesheet" href="/css/style.css"><link rel="preload" href="/fonts/bungee.woff2" as="font" type="font/woff2" crossorigin><title>KKSCRAP: big screen</title><meta name="robots" content="noindex"></head>
+<body><div class="tv"><div class="screen"></div>
+<section class="lobby" hidden>
+<div class="ticket"><h2>SCAN TO JOIN</h2><div id="qr" role="img" aria-label="QR code to join on a phone"></div><p id="url"></p><div class="code" id="code"></div></div>
+<div class="crew"><div class="logo" role="img" aria-label="KKSCRAP"><i>K</i><i>K</i><i>S</i><i>C</i><i>R</i><i>A</i><i>P</i></div><div class="seats" id="seats"></div><div class="games" id="games"></div>
+<div class="panel"><span class="seg">Rounds <button data-r="3">3</button><button data-r="5">5</button><button data-r="7">7</button></span><span class="seg">Robots <button id="less" aria-label="Fewer robots">-</button><output id="bots">0</output><button id="more" aria-label="More robots">+</button></span><button class="btn y sm" id="pass">OPEN EVERY GAME</button></div>
+<button class="btn t xl" id="start">START THE GAME</button></div></section>
+<div class="podbar" hidden><button class="btn t" id="again">PLAY AGAIN</button><button class="btn w" id="tolobby">LOBBY</button><button class="btn y" id="pass2">OPEN EVERY GAME</button></div>
+<div class="minicode" id="mini" hidden></div>
+<div class="corner"><button class="btn w sm" id="skip">SKIP</button><button class="btn w sm" id="snd"></button><button class="btn w sm" id="full">FULL SCREEN</button></div></div>
+<dialog id="shop"></dialog><script type="module" src="/js/tv.js"></script></body></html>
